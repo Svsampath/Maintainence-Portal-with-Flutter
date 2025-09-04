@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Profile Lookup</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      padding: 40px;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    pre {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>🔐 Customer Profile</h2>
+    <input type="text" id="customerId" placeholder="Enter Customer ID (e.g. 0000000002)">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="fetchProfile()">Get Profile</button>
+
+    <h3>Result:</h3>
+    <pre id="result">Waiting for response...</pre>
+  </div>
+
+  <script>
+    async function fetchProfile() {
+      const customerId = document.getElementById("customerId").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const resultEl = document.getElementById("result");
+
+      if (!customerId || !password) {
+        resultEl.textContent = "❗ Please enter both Customer ID and Password.";
+        return;
+      }
+
+      resultEl.textContent = "⏳ Sending request...";
+
+      try {
+        const response = await fetch("http://localhost:3000/custprofile", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ customerId, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          resultEl.textContent = JSON.stringify(data, null, 2);
+        } else {
+          resultEl.textContent = "❌ Error:\n" + JSON.stringify(data, null, 2);
+        }
+      } catch (error) {
+        resultEl.textContent = "🚨 Request failed: " + error.message;
+      }
+    }
+  </script>
+
+</body>
+</html>
